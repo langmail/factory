@@ -51,6 +51,18 @@ test("every Factory section entry WORKFLOW.md or a skill refers to is in its lis
   }
 });
 
+// The PR review loop's Limits own the fix-round budget. Any other place
+// that counts rounds drifts when the budget changes, so it says "the last"
+// or "another" instead.
+test("WORKFLOW.md counts fix rounds only in the PR review loop's Limits", () => {
+  const count = String.raw`(?:two|three|four|five|six|first|second|third|fourth|fifth|sixth|\d+(?:st|nd|rd|th)?)`;
+  const budget = new RegExp(String.raw`at most \*\*${count} automatic fix rounds\*\*`, "g");
+  assert.equal(workflow.match(budget)?.length, 1, "the Limits name the budget once");
+  const rest = workflow.replace(budget, "").replace(/\s+/g, " ");
+  const counted = rest.match(new RegExp(String.raw`\b${count} (?:automatic )?(?:fix )?rounds?\b`, "gi")) ?? [];
+  assert.deepEqual(counted, []);
+});
+
 // Cloud sessions refuse GitHub GraphQL, which gh issue, gh pr and gh search
 // go through, so the workflow and the skills write every GitHub step as a
 // gh api REST call (scheduled-agent-design skill).

@@ -225,7 +225,7 @@ The REST calls, each with `--paginate` where it lists:
    user unless already authorized. Report unrelated failures separately.
 5. If actionable blocking findings remain and the budget allows, fix them in
    one batch. Run Verify, then commit and push only your changes.
-6. Inspect checks and reviews on the new head, including after the third fix
+6. Inspect checks and reviews on the new head, including after the last fix
    round. Record the round count, fixes and outstanding decisions in the
    handoff so another session continues with the same budget. Recheck the
    head before claiming completion; report an unverified newer head.
@@ -235,8 +235,8 @@ The REST calls, each with `--paginate` where it lists:
 - Checks pass, expected reviews are complete, and no valid blocking finding
   remains. Claude's summary should lead with `No blocking issues.`; still
   assess the actual findings from every reviewer. Optional nits may remain.
-- Four fix rounds have run: inspect the final results, then hand back any
-  remaining findings without starting a fourth round.
+- The fix-round budget is used up: inspect the final results, then hand back
+  any remaining findings without starting another round.
 - The same finding or failure returns after an attempted fix.
 - Only decisions for the user remain, or results cannot be obtained within
   the wait limit. Report unavailable reviews and checks explicitly; do not
