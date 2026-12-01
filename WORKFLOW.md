@@ -156,7 +156,12 @@ rejected issues are closed with GitHub's close reason.
 ## 3. Verify
 
 1. Run what the Factory section's **Verify** lists for the change.
-2. Fix any issues that arise.
+2. Fix any issues that arise, in the code: never get a check green by
+   loosening it. Don't delete, weaken or skip a test or mark it as ignored
+   or expected to fail, and don't relax a lint rule, type check or CI gate,
+   not even with an ignore comment. If loosening one seems right, that is
+   the maintainer's decision: bring it to them with the reasons, never do
+   it silently.
 
 ## 4. Review
 
