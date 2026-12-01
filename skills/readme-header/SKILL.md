@@ -76,6 +76,11 @@ below the header or goes.
 </p>
 ```
 
+If the repository's formatter rewraps the `<picture>` block, exclude that
+block from formatting with the formatter's ignore comment. A `srcset` URL
+split over two lines makes GitHub drop it, and dark mode then shows the light
+wordmark.
+
 ## The registries show the same README
 
 npm, crates.io and PyPI show the README their manifest or package folder
