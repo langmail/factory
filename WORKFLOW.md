@@ -162,7 +162,11 @@ rejected issues are closed with GitHub's close reason.
 2. Once all tests pass, commit using conventional commits. Branches, commits,
    pushes and the PR follow the `scion-like-git` skill.
 3. The PR description follows `.github/pull_request_template.md` where the
-   repo has one. It always ends with a `## Deploy` section that says what is
+   repo has one. Where that does not already cover them, it says why the
+   change is this wide and no wider, naming what it leaves alone on purpose,
+   and what Verify ran and what it did not run: a check that did not run is
+   never reported as passed.
+   It always ends with a `## Deploy` section that says what is
    left before the change is live, worked out from the Factory section's
    **Release**, so the maintainer never has to ask: how it ships, under
    **You** each step only a human can do as `- [ ] before merge: …` or
