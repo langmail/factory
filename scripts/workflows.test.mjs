@@ -2,6 +2,7 @@
 // calls. Run with `node --test scripts/*.test.mjs`.
 
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
@@ -161,4 +162,23 @@ test("every action is pinned by commit", () => {
       assert.match(action, /@[0-9a-f]{40}$/, `${file}: ${action}`);
     }
   }
+});
+
+// deploy-steps.yml's script, run on sample PR descriptions: only an unticked
+// before-merge step under ## Deploy, outside an HTML comment, fails it.
+test("deploy-steps fails only on an open before-merge step under Deploy", () => {
+  const [, block] = read(".github/workflows/deploy-steps.yml").match(/^ {8}run: \|\n((?: {10}.*\n|\n)+)/m);
+  const script = block.replace(/^ {10}/gm, "");
+  const passes = (body) => spawnSync("bash", ["-eo", "pipefail", "-c", script], { env: { ...process.env, BODY: body } }).status === 0;
+  const template = `## Deploy\n\n<!--\nA step: "- [ ] before merge: …"\n- [ ] before merge: example\n-->\n\n- **You:** <!-- "- [ ] before merge: …" -->\n`;
+  assert.ok(passes(""), "an empty description");
+  assert.ok(passes(template), "the template's own example");
+  assert.ok(passes("## Deploy\n\n- **You:**\n  - [x] before merge: back up\n  - [ ] after merge: check the version\n"));
+  assert.ok(passes("## Acceptance criteria\n\n- [ ] before merge: not a deploy step\n\n## Deploy\n\n- **You:** None.\n"));
+  assert.ok(passes("## Deploy\n\n- **You:** None.\n\n## Notes\n\n- [ ] before merge: after the section\n"));
+  assert.ok(passes("## Deployment\n\n- [ ] before merge: another heading\n"));
+  assert.ok(!passes("## Deploy\n\n- **You:**\n\t- [ ] before merge: tab-indented\n"));
+  assert.ok(!passes("## Deploy\n\n- **You:**\n  - [ ] before merge: back up\n"));
+  assert.ok(!passes("## Deploy\r\n\r\n- **You:**\r\n  - [X] before merge: one\r\n  * [ ] _Before merge_: two\r\n"));
+  assert.ok(!passes("## Deploy\n\n- **You:**\n  - [ ] before merge: back up\n\n---\n_Generated_\n"));
 });
