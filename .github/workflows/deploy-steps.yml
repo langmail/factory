@@ -1,0 +1,40 @@
+name: Deploy steps
+
+# Called by every consumer on pull_request (opened, edited, synchronize,
+# reopened): fails while the PR description's `## Deploy` section still has
+# an unticked `- [ ] before merge: …` step (WORKFLOW.md, Ship), so the merge
+# box shows it to whoever merges. `edited` re-runs it when a box is ticked.
+# HTML comments are ignored, so the template's own example does not count.
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  check:
+    name: No open before-merge step
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Opening a PR and editing its description at once start two runs; only
+    # the newer one, which read the newer description, may finish.
+    concurrency:
+      group: deploy-steps-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Look for an unticked before-merge step under Deploy
+        shell: bash
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          # One section: from `## Deploy` to the next level-two heading.
+          open=$(printf '%s\n' "$BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' \
+            | awk '/^## /{ on = ($0 ~ /^## Deploy[ \t]*$/) } on' \
+            | grep -iE '^[[:blank:]]*[-*+][[:blank:]]+\[ \][[:blank:]]+[_*]*before merge' || true)
+          if [ -n "$open" ]; then
+            echo "::error::The PR description has a before-merge step under ## Deploy that is not ticked. Do it, then tick it."
+            # The PR author's own text; the job holds no token or secret.
+            printf '%s\n' "$open"
+            exit 1
+          fi
+          echo "No open before-merge step under ## Deploy."
