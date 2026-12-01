@@ -165,13 +165,12 @@ rejected issues are closed with GitHub's close reason.
    repo has one. Where that does not already cover them, it says why the
    change is this wide and no wider, naming what it leaves alone on purpose,
    and what Verify ran and what it did not run: a check that did not run is
-   never reported as passed.
-   It always ends with a `## Deploy` section that says what is
-   left before the change is live, worked out from the Factory section's
-   **Release**, so the maintainer never has to ask: how it ships, under
-   **You** each step only a human can do as `- [ ] before merge: …` or
-   `- [ ] after merge: …` (or `None.`), and what shows it is live. Open the PR, after
-   pushing the branch, with
+   never reported as passed. It always ends with a `## Deploy` section that
+   says what is left before the change is live, worked out from the Factory
+   section's **Release**, so the maintainer never has to ask: how it ships,
+   under **You** each step only a human can do as `- [ ] before merge: …`
+   or `- [ ] after merge: …` (or `None.`), and what shows it is live. Open
+   the PR, after pushing the branch, with
    `gh api repos/<owner>/<repo>/pulls -f title='<title>' -f head=<branch> -f base=main -F body=@-`
    and the description as a quoted heredoc; replace the description later
    with `gh api -X PATCH repos/<owner>/<repo>/pulls/<N> -F body=@-`.
