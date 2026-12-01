@@ -143,6 +143,8 @@ rejected issues are closed with GitHub's close reason.
 - Starting the dev stack the Factory section's **Dev stack** describes is
   the agent's job, and so is restarting it whenever needed.
 - When using new third-party libraries, always use the newest stable versions except they are not compatible to the rest. Check the documentation if needed.
+- Change CI (`.github/workflows/`) only in a PR whose subject it is, never
+  inside a feature or fix: workflows run with the repository's secrets.
 
 ## 3. Verify
 
