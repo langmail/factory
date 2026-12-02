@@ -13,6 +13,7 @@ The skills, workflow and review rules that every Langmail software repo shares. 
 - A skill a consumer should lose goes to `retired` in `factory.json`, and the next sync removes it.
 - The sync replaces a shared skill's whole folder in each consumer. What belongs to one repo, such as the record of a routine that runs a shared skill, lives outside it (`.agents/routines/`, `scheduled-agent-design` skill).
 - We copy skills into each repo, and use no Claude Code plugin, because cloud sessions and routines load only what is committed in the repo they clone.
+- `.claude/agents/` holds subagents this repo uses itself; the sync carries none of them to consumers. Each keeps its upstream license beside it: `high-signal-researcher` is from `unvibe-org/skills@9bb7c87582418afb59447a4ececda3355fa89f8a`.
 
 ## Rules
 
