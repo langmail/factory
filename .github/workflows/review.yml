@@ -9,11 +9,12 @@ name: Claude review
 #
 # The comment is how a PR from a fork gets a review: its pull_request runs
 # get no secrets and no OIDC token. An issue_comment run uses this workflow
-# as the default branch has it, with the secrets, so the fork's code never
-# runs: the checkout below is the base, the action checks out the PR head
-# itself, pinned to what it was when the comment was made, and on a PR whose
-# author lacks write access takes Claude's config (.claude/, CLAUDE.md,
-# AGENTS.md, .mcp.json) from the default branch. The action fails a run whose
+# as the default branch has it, with the secrets. The checkout below is the
+# base; the action checks out the PR head itself, pinned to what it was when
+# the comment was made, and on a PR whose author lacks write access takes
+# Claude's config (.claude/, CLAUDE.md, AGENTS.md, .mcp.json) from the
+# default branch. The rest of the tree stays the PR's, so nothing may run a
+# file from it: see --strict-mcp-config below. The action fails a run whose
 # commenter lacks write access. Each comment asks for one review.
 # (pull_request_target, the obvious trigger, is blocked by default in public
 # repos from 2026-12-02, and the Claude App issues no token for it.)
@@ -156,8 +157,13 @@ jobs:
           # GitHub MCP server, which has write tools too: only the read tools
           # listed can be called as long as no repo's .claude/settings.json
           # allows an mcp__github__ tool.
+          # --strict-mcp-config starts only the MCP servers the action passes
+          # with --mcp-config. A repo's .mcp.json, even as the default branch
+          # has it, may start a server from files in the PR's tree, such as
+          # dist/ or .env, before any permission rule applies.
           claude_args: >-
             --model claude-opus-5-5
+            --strict-mcp-config
             --permission-mode acceptEdits
             --disallowed-tools "Bash,Edit,MultiEdit,Write,NotebookEdit,Read(./.git/**),Read(//proc/**)"
             --allowed-tools "mcp__github_inline_comment__create_inline_comment,mcp__github__get_pull_request,mcp__github__get_pull_request_diff,mcp__github__get_pull_request_files,mcp__github__get_pull_request_reviews,mcp__github__get_pull_request_review_comments,mcp__github__get_issue,mcp__github__get_issue_comments,mcp__github__get_file_contents,mcp__github__search_issues,mcp__github__search_pull_requests"
