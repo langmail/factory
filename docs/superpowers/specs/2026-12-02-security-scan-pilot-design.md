@@ -32,8 +32,9 @@ gives a classic scanner to compare against.
   small exploit against the code, and the run that shows it.
 - For a proven finding, the routine also prepares the fix, verified by the
   repo's checks, so shipping it takes the maintainer one reply.
-- Nothing about an unfixed finding appears anywhere public before the fix is
-  released.
+- Nothing about an unfixed finding appears anywhere public before the
+  maintainer says ship; from then until the release is the CI run, the
+  merge and the release job, minutes.
 
 ## Non-goals
 
@@ -48,8 +49,8 @@ gives a classic scanner to compare against.
 
 ## Anti-goals
 
-- **A public trace before the release.** A public issue, branch, commit, PR
-  title or review comment that points at the bug is the disclosure: exploit
+- **A public trace before the ship.** A public issue, branch, commit, PR
+  or comment that points at the bug is the disclosure: exploit
   probes have been seen ten minutes after a public fix PR, and attackers
   diff patches into exploits automatically. A pilot that leaks one real
   finding has failed, however good the finding was.
@@ -90,8 +91,13 @@ cfb-pickem maintainers):
   of known bugs on one run and 36% on another. A weekly cadence is a
   sampling process, not a gate.
 - **The existing Claude review comments on every non-draft PR** from a
-  same-repo branch (`review.yml`). On the fix PR its comments would describe
+  same-repo branch (`review.yml`). On the fix PR its comments may describe
   the bug.
+- **`main` needs a PR with five green checks** (`lint-and-format`, `build`,
+  `test`, `knip`, `smoke`; ruleset `main`, no approvals required). CI takes
+  about a minute, the Claude review about as long.
+- **A cloud session has no GitHub GraphQL,** so it cannot mark a draft PR
+  ready, enable auto-merge, or merge a draft: none of these has a REST call.
 - **Releases are automatic:** semantic-release publishes to npm on a merge
   to `main`.
 
@@ -169,22 +175,23 @@ finding. That reply is the maintainer's explicit request to merge, which
 decision, 2026-12-02):
 
 1. Fetch `main`; apply the fix patch only (no test); run the checks again.
-2. Push a branch and open the PR as a draft, with a neutral title, branch
-   name, commit message and description: conventional commit, no words that
-   point at the flaw, no reproducer. The PR still has a `## Deploy` section
-   as `WORKFLOW.md` asks, with the advisory as an after-merge step.
-3. Wait for CI. Green: mark the PR ready and merge it at once, guarded by
-   the head SHA CI ran on. Red: stop, leave the draft, and tell the
-   maintainer; no fix rounds in public.
+2. Push a branch and open the PR (not a draft), with a neutral title,
+   branch name, commit message and description: conventional commit, no
+   words that point at the flaw, no reproducer. The PR still has a
+   `## Deploy` section as `WORKFLOW.md` asks, with the advisory as an
+   after-merge step.
+3. Wait for the required checks on the head. Green: merge at once, guarded
+   by that head SHA, without waiting for the Claude review. Red: stop,
+   close nothing, and tell the maintainer; no fix rounds in public.
 4. Tell the maintainer what is left: check the release went out, publish the
    advisory with the drafted text.
 5. After the advisory is published and on the maintainer's word, open a
    second PR with the regression test.
 
 The skill states where it overrides `WORKFLOW.md`: Ship and the PR review
-loop do not apply to the fix PR (no Claude review on it, no fix rounds in
-public), and the "Verification" a normal PR description reports stays in
-the session.
+loop do not apply to the fix PR (the merge does not wait for the Claude
+review, no fix rounds in public), and the "Verification" a normal PR
+description reports stays in the session.
 
 ### What counts
 
@@ -198,18 +205,14 @@ finding. Where the docs say nothing, the scan does not decide: it reports
 the proven finding as "intended or not?" and the maintainer judges. No
 separate threat-model file.
 
-### No public review on the fix PR
+### The Claude review on the fix PR
 
-No marker: any label, prefix or flag that only fix PRs carry tells an
-attacker which PRs to diff. Instead (Claude's call), the fix PR avoids the
-review by timing, using rules that hold for every PR:
-
-- The Ship part opens the PR as a draft. `review.yml` skips drafts already,
-  and the repo's CI (`release.yml` on `pull_request`) runs on drafts.
-- Once CI is green, the PR is marked ready and merged in one go.
-- `review.yml` gets one general rule: before reviewing, it reads the PR's
-  current state and stops if the PR is no longer open. Reviewing a merged
-  or closed PR helps nobody on any PR, so the rule gives nothing away.
+The fix PR gets the usual Claude review, and the merge does not wait for it
+(maintainer's decision, 2026-12-02). Avoiding the review would need a marker
+only fix PRs carry, which tells an attacker which PRs to diff, or a draft
+that a cloud session cannot mark ready. The review may describe the fix
+around the time of the merge; the diff is public by then anyway, and
+automated attackers work from the diff. `review.yml` stays unchanged.
 
 ### Dependencies
 
@@ -249,7 +252,7 @@ project publishes its own security-advisory skill.
 
 ### Rollout path
 
-1. Factory PR: the skill and the `review.yml` open-PR rule. Release, sync to the
+1. Factory PR: the skill. Release, sync to the
    consumers.
 2. `caldav-mcp`: the routine created in claude.ai, and its record.
 3. A first run started by hand, watched end to end, including the checks
@@ -268,8 +271,8 @@ These are unverified, and each one can sink the design:
   reclaimed, and the patch from the conversation applies.
 - **Opus 5.5 does the scan** rather than rerouting most of it to Opus 4.8,
   or refusing. Look at the run's model usage.
-- **The review stays silent** on a test PR that goes draft → green →
-  ready-and-merged.
+- **The session can merge** through `gh api` once the required checks are
+  green (the routine acts as the maintainer's GitHub user).
 
 ## Measures
 
