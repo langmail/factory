@@ -69,7 +69,10 @@ Work on the default branch as cloned, and note its commit.
 6. Restore the checkout: `git status --porcelain` prints nothing, no
    commits on top of the scanned one, no new branches or worktrees.
 
-Never commit, push, open or comment on anything in this part.
+Never commit, push, open or comment on anything in this part. Every
+subagent's prompt carries that rule, and says that `WORKFLOW.md`'s Ship and
+PR review loop do not apply to it: a subagent reads only its prompt and
+`AGENTS.md`, which sends it to `WORKFLOW.md`.
 
 ## Report
 
@@ -104,9 +107,12 @@ Only on the maintainer's reply naming a finding of this session's report.
 1. `git fetch`, and start a branch from `origin/main` as `scion-like-git`
    says. Apply the fix patch only, no test. If it no longer applies,
    resolve it here. Run the Factory section's **Verify**.
+   If the fix cannot be made to pass, stop: restore the checkout as in Scan
+   step 6, push nothing, and tell the maintainer.
 2. Commit and push. The branch name, the conventional commit, and the PR
    title and description describe the change plainly and say nothing that
-   points at the flaw: no security wording, no reproducer, no test.
+   points at the flaw: no security wording, no reproducer, no test. The
+   commit type is one the Factory section's **Release** releases.
 3. Open the PR, not a draft:
    `gh api repos/<owner>/<repo>/pulls -f title='<title>' -f head=<branch> -f base=main -F body=@-`.
    The description ends with `## Deploy` (`WORKFLOW.md`, Ship) from the
@@ -115,6 +121,7 @@ Only on the maintainer's reply naming a finding of this session's report.
 4. Wait for the required checks on the PR's head. Their names:
    `gh api repos/<owner>/<repo>/rules/branches/main --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]'`;
    their runs: `gh api repos/<owner>/<repo>/commits/<sha>/check-runs --paginate`.
+   If no check is required, wait for every check run on the head.
 5. All green: squash-merge with
    `gh api -X PUT repos/<owner>/<repo>/pulls/<N>/merge -f merge_method=squash -f sha=<head sha>`
    and delete the branch (`WORKFLOW.md`, Merge). Any red, or not all done
