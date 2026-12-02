@@ -163,6 +163,9 @@ test("the review takes a fork's PR only on a maintainer's /claude-review comment
   for (const [, options] of review.matchAll(/uses: actions\/checkout@\S+.*\n((?: {8}.*\n)*)/g)) {
     assert.doesNotMatch(options, /\bref:/, "a checkout names a ref");
   }
+  // The restored .mcp.json still runs files from the PR's head, so the review
+  // starts only the MCP servers the action passes itself.
+  assert.match(review, /^ {12}--strict-mcp-config$/m);
 });
 
 // Consumers run these workflows with their own secrets, so an action may move
