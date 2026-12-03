@@ -1,0 +1,56 @@
+name: Close parents
+
+# Called by each repo's close-parents.yml, which the sync copies there from
+# callers/, when an issue closes. Once every sub-issue of its parent is closed
+# as completed, closes the parent as completed with a comment, and so on up
+# the chain: a close made with the run's own token starts no further run.
+# Anything else (an open sub-issue, one closed as not planned or a duplicate,
+# a parent in another repo) stays for triage, which closes a parent whose
+# sub-issues are all closed on its next run (`WORKFLOW.md`, Size scales the
+# process). Runs no code from the repo, so the caller grants only
+# issues: write.
+
+on:
+  workflow_call:
+
+jobs:
+  close:
+    name: Close a finished parent
+    if: github.event.issue.state_reason == 'completed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One PR can close several sub-issues of one parent at once: the runs
+    # take turns, so the parent gets one comment.
+    concurrency:
+      group: close-parents
+      cancel-in-progress: false
+    steps:
+      - name: Close each parent whose sub-issues are all completed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          issues="https://api.github.com/repos/$GITHUB_REPOSITORY/issues/"
+          n=$ISSUE
+          while :; do
+            parent=$(gh api "repos/$GITHUB_REPOSITORY/issues/$n" --jq '.parent_issue_url // empty')
+            # No parent, or one in another repo, which this token can't close.
+            case "$parent" in "$issues"*) parent=${parent#"$issues"} ;; *) exit 0 ;; esac
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/$parent" --jq .state)" = open ] || exit 0
+            subs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$parent/sub_issues?per_page=100" \
+              --jq '.[] | "\(.state)/\(.state_reason) \(.html_url)"')
+            if grep --quiet --invert-match '^closed/completed ' <<<"$subs"; then
+              echo "#$parent has a sub-issue that is open or not completed"
+              exit 0
+            fi
+            list=$(sed 's/^[^ ]* /- /' <<<"$subs")
+            gh api --silent "repos/$GITHUB_REPOSITORY/issues/$parent/comments" -F body=@- <<EOF
+          Every sub-issue is closed as completed, so this issue is too:
+
+          $list
+          EOF
+            gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/$parent" -f state=closed -f state_reason=completed
+            echo "closed #$parent"
+            n=$parent
+          done

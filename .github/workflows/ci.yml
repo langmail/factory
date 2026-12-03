@@ -41,3 +41,6 @@ jobs:
           diff "$GITHUB_WORKSPACE/labels.yml" .github/labels.yml
           diff "$GITHUB_WORKSPACE/WORKFLOW.md" WORKFLOW.md
           grep --quiet "skills-check.yml@$COMMIT # v9.9.9" .github/workflows/factory.yml
+          for caller in "$GITHUB_WORKSPACE"/callers/*; do
+            grep --quiet "@$COMMIT # v9.9.9" ".github/workflows/$(basename "$caller")"
+          done

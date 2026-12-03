@@ -3,7 +3,9 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -197,6 +199,76 @@ test("deploy-steps fails only on an open before-merge step under Deploy", () => 
   assert.ok(!passes("## Deploy\n\n- **You:**\n  - [ ] before merge: back up\n"));
   assert.ok(!passes("## Deploy\r\n\r\n- **You:**\r\n  - [X] before merge: one\r\n  * [ ] _Before merge_: two\r\n"));
   assert.ok(!passes("## Deploy\n\n- **You:**\n  - [ ] before merge: back up\n\n---\n_Generated_\n"));
+});
+
+// close-parents.yml's script, run against a fake gh that serves issues from a
+// JSON state file and answers --jq through jq, as gh does.
+const fakeGh = String.raw`#!/usr/bin/env node
+const { readFileSync, writeFileSync } = require("node:fs");
+const { spawnSync } = require("node:child_process");
+const state = JSON.parse(readFileSync(process.env.STATE, "utf8"));
+const args = process.argv.slice(3);
+let method = "GET", jq, path;
+const fields = {};
+for (let i = 0; i < args.length; i++) {
+  const arg = args[i];
+  if (arg === "-X") method = args[++i];
+  else if (arg === "--jq") jq = args[++i];
+  else if (arg === "-f" || arg === "-F") { const [k, ...v] = args[++i].split("="); fields[k] = v.join("="); }
+  else if (!arg.startsWith("-")) path = arg;
+}
+const base = "https://api.github.com/repos/" + state.repo + "/issues/";
+const view = (n) => ({ ...state.issues[n], html_url: "https://github.com/" + state.repo + "/issues/" + n,
+  parent_issue_url: state.issues[n].parent == null ? null : String(state.issues[n].parent).startsWith("https:") ? state.issues[n].parent : base + state.issues[n].parent });
+let out;
+const [, n, rest] = path.match(/issues\/(\d+)(?:\/(\w+))?/);
+if (rest === "sub_issues") out = Object.keys(state.issues).filter((k) => String(state.issues[k].parent) === n).map(view);
+else if (rest === "comments") state.comments.push({ n, body: readFileSync(0, "utf8") });
+else if (method === "PATCH") Object.assign(state.issues[n], fields);
+else out = view(n);
+writeFileSync(process.env.STATE, JSON.stringify(state));
+if (out !== undefined) process.stdout.write(jq ? spawnSync("jq", ["-r", jq], { input: JSON.stringify(out) }).stdout : JSON.stringify(out));
+`;
+
+test("close-parents closes each parent once all its sub-issues are completed", () => {
+  const [, block] = read(".github/workflows/close-parents.yml").match(/^ {8}run: \|\n((?: {10}.*\n|\n)+)/m);
+  const script = block.replace(/^ {10}/gm, "");
+  const dir = mkdtempSync(join(tmpdir(), "close-parents-"));
+  writeFileSync(join(dir, "gh"), fakeGh);
+  chmodSync(join(dir, "gh"), 0o755);
+  const run = (issues, closed) => {
+    const file = join(dir, "state.json");
+    writeFileSync(file, JSON.stringify({ repo: "o/r", issues, comments: [] }));
+    const env = { ...process.env, PATH: `${dir}:${process.env.PATH}`, STATE: file, GITHUB_REPOSITORY: "o/r", ISSUE: String(closed) };
+    const result = spawnSync("bash", ["-eo", "pipefail", "-c", script], { env, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(readFileSync(file, "utf8"));
+  };
+  const done = { state: "closed", state_reason: "completed" };
+  const open = { state: "open", state_reason: null };
+
+  // The last slice closes: its parent closes, then the grandparent.
+  let after = run({ 43: { ...open }, 44: { ...open, parent: 43 }, 50: { ...done, parent: 43 },
+    53: { ...done, parent: 44 }, 54: { ...done, parent: 44 }, 55: { ...done, parent: 44 } }, 55);
+  assert.equal(after.issues[44].state, "closed");
+  assert.equal(after.issues[44].state_reason, "completed");
+  assert.equal(after.issues[43].state, "closed");
+  assert.deepEqual(after.comments.map((c) => c.n), ["44", "43"]);
+  assert.match(after.comments[0].body, /^Every sub-issue is closed as completed[^\n]*\n\n- https:\/\/github\.com\/o\/r\/issues\/53\n- .*54\n- .*55\n$/);
+
+  // Nothing else closes a parent.
+  const cases = {
+    "a sibling is open": { 44: { ...open }, 53: { ...open, parent: 44 }, 55: { ...done, parent: 44 } },
+    "a sibling is not planned": { 44: { ...open }, 53: { state: "closed", state_reason: "not_planned", parent: 44 }, 55: { ...done, parent: 44 } },
+    "the parent is closed": { 44: { state: "closed", state_reason: "not_planned" }, 55: { ...done, parent: 44 } },
+    "the parent is in another repo": { 55: { ...done, parent: "https://api.github.com/repos/o/other/issues/44" } },
+    "there is no parent": { 55: { ...done } },
+  };
+  for (const [name, issues] of Object.entries(cases)) {
+    after = run(issues, 55);
+    assert.deepEqual(after.comments, [], name);
+    if (after.issues[44]) assert.deepEqual(after.issues[44], issues[44], name);
+  }
 });
 
 // A finding lives in a private repository's issue until its fix is out: the
