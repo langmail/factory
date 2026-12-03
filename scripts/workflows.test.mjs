@@ -227,3 +227,10 @@ test("deliver keeps a finding issue out of its public PR", () => {
 test("security is a consumer", () => {
   assert.ok(JSON.parse(read("factory.json")).consumers.includes("security"));
 });
+
+// A fix in a public repository goes public at the PR, before its release:
+// the review must not spell out the flaw it closes.
+test("the review never states security impact", () => {
+  const review = read(".github/workflows/review.yml").replace(/\s+/g, " ");
+  assert.match(review, /Never state what the code before the change allowed an attacker to do/);
+});
