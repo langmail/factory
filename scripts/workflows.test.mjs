@@ -212,6 +212,8 @@ test("security-scan files findings as needs-decision issues and ships nothing", 
   assert.ok(scan.includes("--jq .private"), "no check that this repository is private");
   // A fixed finding that proves again is a regression, not a duplicate.
   assert.match(scan, /closed as completed[^.]*regression/);
+  // The proposed severity shows in the issue list.
+  assert.ok(scan.includes("labels[]=severity:<proposed>"), "no severity label on a filed finding");
 });
 
 test("deliver keeps a finding issue out of its public PR", () => {
