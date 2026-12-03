@@ -1,5 +1,5 @@
 {
-  "consumers": ["platform", "caldav-mcp", "carddav-mcp", "imap-mcp", "langmail-mcp"],
+  "consumers": ["platform", "caldav-mcp", "carddav-mcp", "imap-mcp", "langmail-mcp", "security"],
   "upstream": {
     "scion-like-git": "unvibe-org/skills@9bb7c87582418afb59447a4ececda3355fa89f8a",
     "review-agents-md": "unvibe-org/skills@9bb7c87582418afb59447a4ececda3355fa89f8a",
