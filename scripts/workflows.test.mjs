@@ -198,3 +198,39 @@ test("deploy-steps fails only on an open before-merge step under Deploy", () => 
   assert.ok(!passes("## Deploy\r\n\r\n- **You:**\r\n  - [X] before merge: one\r\n  * [ ] _Before merge_: two\r\n"));
   assert.ok(!passes("## Deploy\n\n- **You:**\n  - [ ] before merge: back up\n\n---\n_Generated_\n"));
 });
+
+// A finding lives in a private repository's issue until its fix is out: the
+// scan files it there and ships nothing, and deliver's public PR never names
+// it.
+test("security-scan files findings as needs-decision issues and ships nothing", () => {
+  const scan = read("skills/security-scan/SKILL.md").replace(/\s+/g, " ");
+  assert.ok(scan.includes("labels[]=needs-decision"), "no needs-decision label in the filing call");
+  assert.ok(scan.includes("repos/<owner>/<repo>/issues"), "no issue filing call");
+  assert.ok(!scan.includes("## Ship"), "still has a Ship part");
+  assert.ok(!scan.includes("pulls/<N>/merge"), "still merges");
+  // A public repository's routine may still run the synced skill: it stops.
+  assert.ok(scan.includes("--jq .private"), "no check that this repository is private");
+  // A fixed finding that proves again is a regression, not a duplicate.
+  assert.match(scan, /closed as completed[^.]*regression/);
+});
+
+test("deliver keeps a finding issue out of its public PR", () => {
+  const deliver = read("skills/deliver/SKILL.md").replace(/\s+/g, " ");
+  assert.ok(deliver.includes("Fix PR: "), "no Fix PR comment line");
+  assert.ok(deliver.includes("names no issue"), "no rule that the PR names no issue");
+  // Acceptance criteria and the regression test describe the flaw.
+  assert.match(deliver, /description carries neither the brief's acceptance criteria nor the regression test/);
+  // A commit type that releases nothing would leave the advisory waiting forever.
+  assert.match(deliver, /commit type is one the scanned repository's Factory section's \*\*Release\*\* releases/);
+});
+
+test("security is a consumer", () => {
+  assert.ok(JSON.parse(read("factory.json")).consumers.includes("security"));
+});
+
+// A fix in a public repository goes public at the PR, before its release:
+// the review must not spell out the flaw it closes.
+test("the review never states security impact", () => {
+  const review = read(".github/workflows/review.yml").replace(/\s+/g, " ");
+  assert.match(review, /Never state what the code before the change allowed an attacker to do/);
+});

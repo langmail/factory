@@ -114,6 +114,11 @@ jobs:
             make: propose changes to its scope or to the review rules as
             decisions for the maintainer, not as requirements.
 
+            Never state what the code before the change allowed an attacker
+            to do, or that a change fixes a vulnerability: this comment is
+            public, and the fix may not be released yet. Report a finding by
+            what it breaks; a change that closes a flaw needs no comment.
+
             Do not report anything CI already enforces (lint, formatting,
             typechecks, tests), lockfiles, generated files, CHANGELOG.md, or
             test-only code that breaks production rules on purpose. Claims in
