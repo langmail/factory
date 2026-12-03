@@ -1,6 +1,8 @@
 # Langmail factory
 
-The skills, workflow and review rules that every Langmail software repo shares. The repos that take them are listed in `factory.json` (`consumers`).
+The skills, workflow and review rules that every [Langmail](https://langmail.me) software repo shares, such as [caldav-mcp](https://github.com/langmail/caldav-mcp), [carddav-mcp](https://github.com/langmail/carddav-mcp), [imap-mcp](https://github.com/langmail/imap-mcp) and [langmail-mcp](https://github.com/langmail/langmail-mcp). The repos that take them are listed in `factory.json` (`consumers`).
+
+The factory is written for agents, so this file is also its README: `README.md` is a symlink to it.
 
 ## How a change reaches the repos
 
@@ -17,7 +19,12 @@ The skills, workflow and review rules that every Langmail software repo shares. 
 
 ## Rules
 
+- **Fix the factory, not the issue.** This is the rule the factory exists for. When work in a consumer comes out wrong, fix what made it here (a skill, `WORKFLOW.md`, a reusable workflow, a review rule), so no consumer makes that mistake again, and then run the same work through the fixed process. A fix made only in one consumer's copy is lost at the next sync, and that repo's skills check fails on it. The rule itself is in `WORKFLOW.md` (Rules, Fix the factory).
 - This repo is public, and so are four of its consumers. Nothing here may name what is private to Langmail's platform repo; `scripts/leak-check.sh` checks the obvious cases. A fact about one repo goes in that repo's `AGENTS.md`, under `## Factory`.
 - The sync job holds a token that can write to every consumer. Code it runs comes only from this repo and from actions pinned by commit; third-party npm code (the skills CLI) runs only in jobs without secrets.
 - Keep skills thin: state only what a model cannot know or infer about our repos and tools.
 - Commits follow conventional commits, and changes go through pull requests.
+
+## License
+
+MIT, except the third-party skills, which keep their upstream `LICENSE`.
