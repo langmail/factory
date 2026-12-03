@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Brings a consumer repo to a release: copies the skills install.mjs
 // installed, with their skills-lock.json entries and .claude/skills symlinks,
-// removes retired skills, copies labels.yml to .github/labels.yml and
-// WORKFLOW.md to the repo root, and pins the repo's calls to this repo's
-// reusable workflows to the release commit. Node built-ins only, because it
-// runs in the job that holds the sync App's token.
+// removes retired skills, copies labels.yml to .github/labels.yml,
+// WORKFLOW.md to the repo root and the callers/ files to .github/workflows/,
+// and pins the repo's calls to this repo's reusable workflows to the release
+// commit. Node built-ins only, because it runs in the job that holds the sync
+// App's token.
 //
 // Usage: node scripts/apply.mjs <installed dir> <consumer dir> <tag> <commit>
 
@@ -49,8 +50,10 @@ cpSync(new URL("../labels.yml", import.meta.url), join(target, ".github", "label
 cpSync(new URL("../WORKFLOW.md", import.meta.url), join(target, "WORKFLOW.md"));
 
 const workflows = join(target, ".github", "workflows");
+mkdirSync(workflows, { recursive: true });
+cpSync(new URL("../callers/", import.meta.url), workflows, { recursive: true });
 const call = /(langmail\/factory\/\.github\/workflows\/[\w.-]+\.ya?ml)@\S+( # \S+)?/g;
-for (const file of existsSync(workflows) ? readdirSync(workflows) : []) {
+for (const file of readdirSync(workflows)) {
   const path = join(workflows, file);
   const before = readFileSync(path, "utf8");
   const after = before.replace(call, `$1@${commit} # ${tag}`);
