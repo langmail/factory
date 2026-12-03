@@ -141,13 +141,22 @@ in the same run.
 When the Factory section's **Issues** says an issue here is a finding whose
 fix must not point at it (a private repository tracking flaws in public
 ones), the work happens in the clone that the issue's `repo:<name>` label
-names, and the PR there names no issue: no `Closes`, no link, no number.
-Its branch, commits, title, description and every reply in the PR review
-loop describe the change plainly and say nothing that points at a flaw.
-Prove the fix with the regression test from the issue body, and do not
-commit that test unless the brief is to ship it. Once the PR is open,
-comment `Fix PR: <url>` on the issue, on its own line, and leave the issue
-open: what follows the release closes it.
+names, and this paragraph replaces the two before it:
+
+- The PR names no issue: no `Closes`, no link, no number, in the PR or in
+  any commit. Its branch, commits, title, description and every reply in
+  the PR review loop describe the change plainly and say nothing that
+  points at a flaw. Its description carries neither the brief's acceptance
+  criteria nor the regression test: its Verification reports only the
+  scanned repository's **Verify**.
+- The commit type is one the scanned repository's Factory section's
+  **Release** releases, so the fix ships.
+- Prove the fix with the regression test from the issue body, and do not
+  commit that test unless the brief is to ship it.
+- Once the PR is open, comment `Fix PR: <url>` on the issue, on its own
+  line, and leave the issue open: what follows the release closes it.
+- A loose end is filed here, never in the scanned repository, until the
+  issue is closed.
 
 A criterion checked with an agent (as the triage skill's brief describes)
 is part of Verify: run the agent eval that the Factory section's **Verify**

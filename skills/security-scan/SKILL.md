@@ -15,6 +15,12 @@ scan is the one other repository the routine cloned next to this one
 (`ls ..`); its `owner/name` comes from
 `git -C ../<name> remote get-url origin`. Call it the scanned repository.
 
+Check both first, and stop without scanning or writing anything unless
+`gh api repos/<owner>/<repo> --jq .private` prints `true` and exactly one
+other repository is cloned next to this one. Every consumer gets this
+skill, public ones included; only a private repository's routine may run
+it.
+
 The scanned repository may be public. Until a fix is released, an issue,
 branch, commit, PR or comment there that points at a flaw discloses it. A
 finding therefore lives only in an issue here, and the only thing this
@@ -77,9 +83,12 @@ gh api -X GET repos/<owner>/<repo>/issues -f labels='repo:<name>' -f state=all -
 ```
 
 A finding that matches one of them by location and mechanism, whatever its
-wording, is not filed again. The exception is an issue closed as not
-planned (the maintainer called it intended) when the code its decision
-relied on has changed since: file the finding anew and link the old issue.
+wording, is not filed again when that issue is open, or closed as not
+planned (the maintainer called it intended) and the code its decision
+relied on is unchanged. One that matches an issue closed as completed
+proved again on today's code, so it is a regression: file it anew, say so
+in its title, and link the old issue. So is one matching a not-planned
+issue whose code has changed since.
 
 File each new proven finding here, one issue each, as type Bug with the
 labels `needs-decision` and `repo:<name>` (create the label if it is
@@ -110,6 +119,8 @@ No fix patch.
 An ordinary bug with no attacker gain goes to the scanned repository's
 issues, as `WORKFLOW.md` Issues and that repository's Factory section's
 **Issues** say, worded as a plain bug: nothing in it may hint at security.
+First search that repository's issues, open and closed, and file nothing
+when one already covers it.
 An unproven candidate is filed nowhere.
 
 ## Dependencies

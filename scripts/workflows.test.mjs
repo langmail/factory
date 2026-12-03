@@ -203,17 +203,25 @@ test("deploy-steps fails only on an open before-merge step under Deploy", () => 
 // scan files it there and ships nothing, and deliver's public PR never names
 // it.
 test("security-scan files findings as needs-decision issues and ships nothing", () => {
-  const scan = read("skills/security-scan/SKILL.md");
+  const scan = read("skills/security-scan/SKILL.md").replace(/\s+/g, " ");
   assert.ok(scan.includes("labels[]=needs-decision"), "no needs-decision label in the filing call");
   assert.ok(scan.includes("repos/<owner>/<repo>/issues"), "no issue filing call");
   assert.ok(!scan.includes("## Ship"), "still has a Ship part");
   assert.ok(!scan.includes("pulls/<N>/merge"), "still merges");
+  // A public repository's routine may still run the synced skill: it stops.
+  assert.ok(scan.includes("--jq .private"), "no check that this repository is private");
+  // A fixed finding that proves again is a regression, not a duplicate.
+  assert.match(scan, /closed as completed[^.]*regression/);
 });
 
 test("deliver keeps a finding issue out of its public PR", () => {
-  const deliver = read("skills/deliver/SKILL.md");
+  const deliver = read("skills/deliver/SKILL.md").replace(/\s+/g, " ");
   assert.ok(deliver.includes("Fix PR: "), "no Fix PR comment line");
   assert.ok(deliver.includes("names no issue"), "no rule that the PR names no issue");
+  // Acceptance criteria and the regression test describe the flaw.
+  assert.match(deliver, /description carries neither the brief's acceptance criteria nor the regression test/);
+  // A commit type that releases nothing would leave the advisory waiting forever.
+  assert.match(deliver, /commit type is one the scanned repository's Factory section's \*\*Release\*\* releases/);
 });
 
 test("security is a consumer", () => {
