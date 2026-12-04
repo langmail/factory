@@ -3,6 +3,7 @@
 // the wordmark, the repository name and the one-liner its README leads with.
 //
 //   npm install --no-save playwright
+//   npx playwright install chromium
 //   node scripts/social-preview.mjs [repository...]
 //
 // With no arguments it renders every repository in `repositories`. The

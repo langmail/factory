@@ -56,6 +56,7 @@ Every public repository has a custom social preview, the card a link to it shows
 
 ```sh
 npm install --no-save playwright
+npx playwright install chromium
 node scripts/social-preview.mjs [repo...]
 ```
 

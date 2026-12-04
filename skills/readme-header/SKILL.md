@@ -120,8 +120,10 @@ manifest's description.
   [langmail/factory](https://github.com/langmail/factory/blob/main/docs/github-settings.md#social-preview),
   rendered from the one-liner on `main`. GitHub takes it only through the
   repository's settings page, so when the one-liner changes, the Deploy
-  section has the steps after merge: render the card again there, and upload
-  it in Settings → General → Social preview.
+  section lists under **You**, after merge: render the card in
+  langmail/factory (`node scripts/social-preview.mjs <repo>`), commit it there
+  through a pull request, and upload it in Settings → General → Social
+  preview.
 - **Community files:** `langmail/.github` provides `CONTRIBUTING.md`,
   `CODE_OF_CONDUCT.md`, `SECURITY.md` and `SUPPORT.md` for every repository
   that has none of its own.
