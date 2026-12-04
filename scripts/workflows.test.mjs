@@ -317,6 +317,37 @@ test("deliver keeps a finding issue out of its public PR", () => {
   assert.match(deliver, /commit type is one the scanned repository's Factory section's \*\*Release\*\* releases/);
 });
 
+// What a public MCP server carries so directories, search and assistants
+// find it. Tool names stay as they are, and promotion stays out of what the
+// model reads.
+test("mcp-distribution owns the README body, metadata, the start without credentials and listings", () => {
+  const text = read("skills/mcp-distribution/SKILL.md");
+  for (const heading of ["README body", "Metadata", "Starting without credentials", "Listings", "Before a launch post"]) {
+    assert.ok(text.includes(`\n## ${heading}\n`), `no ## ${heading}`);
+  }
+  for (const term of ["mcpName", "io.github.langmail/", "glama.json", "stderr", "mcp-tool-design"]) {
+    assert.ok(text.includes(term), `does not name ${term}`);
+  }
+});
+
+// The audit's issues are public: it runs only in a public MCP server,
+// files each gap once, never refiles what the maintainer declined, and
+// writes nothing but issues.
+test("reach-audit files gaps once in its own public repository and writes nothing else", () => {
+  const audit = read("skills/reach-audit/SKILL.md").replace(/\s+/g, " ");
+  assert.match(audit, /disable-model-invocation: true/);
+  assert.ok(audit.includes("--jq .private"), "no check that this repository is public");
+  assert.ok(audit.includes("@modelcontextprotocol/sdk"), "no check that this is an MCP server");
+  assert.ok(audit.includes("labels[]=reach"), "no reach label on a filed issue");
+  assert.ok(audit.includes("state=all"), "does not read closed issues");
+  assert.match(audit, /not planned/);
+  assert.match(audit, /closed as completed[^.]*anew/);
+  assert.match(audit, /unchecked/);
+  assert.match(audit, /never[^.]*renaming/);
+  assert.ok(!audit.includes("git push"), "pushes");
+  assert.ok(!audit.includes("/pulls"), "opens or touches PRs");
+});
+
 test("security is a consumer", () => {
   assert.ok(JSON.parse(read("factory.json")).consumers.includes("security"));
 });
