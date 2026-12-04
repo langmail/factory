@@ -337,7 +337,10 @@ test("reach-audit files gaps once in its own public repository and writes nothin
   const audit = read("skills/reach-audit/SKILL.md").replace(/\s+/g, " ");
   assert.match(audit, /disable-model-invocation: true/);
   assert.ok(audit.includes("--jq .private"), "no check that this repository is public");
-  assert.ok(audit.includes("@modelcontextprotocol/sdk"), "no check that this is an MCP server");
+  // SDK v1 servers depend on sdk, SDK v2 servers (langmail-mcp) on server.
+  for (const sdk of ["@modelcontextprotocol/sdk", "@modelcontextprotocol/server"]) {
+    assert.ok(audit.includes(sdk), `the MCP server check misses ${sdk}`);
+  }
   assert.ok(audit.includes("labels[]=reach"), "no reach label on a filed issue");
   assert.ok(audit.includes("state=all"), "does not read closed issues");
   assert.match(audit, /not planned/);

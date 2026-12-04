@@ -145,7 +145,8 @@ existing tool names are not changed for reach.
 
 - **Guard:** stops without writing anything unless the repository is public
   and is an MCP server (its `package.json` depends on
-  `@modelcontextprotocol/sdk`; not `server.json`, which langmail-mcp lacks
+  `@modelcontextprotocol/sdk`, or `@modelcontextprotocol/server` as
+  langmail-mcp does on SDK v2; not `server.json`, which langmail-mcp lacks
   and should be told it lacks). Every consumer gets the skill; only public
   MCP server repositories run it (our call).
 - **Audit:** compares the repository's default branch with
@@ -197,8 +198,6 @@ maintainer creates them in claude.ai; their records go to `main` directly.
 2. Release tag, sync to all consumers.
 3. Routines created in the four MCP server repositories and run once by hand.
    Their issues replace filing the audit's findings by hand.
-4. The imap-mcp TLS finding goes to the private security tracker, not
-   through this audit.
 
 ## Left to the builder
 

@@ -3,7 +3,7 @@ name: readme-header
 description: >-
   Use when writing or changing the header of a public Langmail repository's
   README (everything above its first `##` section), the repository's GitHub
-  About field, topics or social preview image, or the description in its
+  About field, homepage, topics or social preview image, or the description in its
   package manifests (`package.json`, `Cargo.toml`, `pyproject.toml`,
   `server.json`).
 ---

@@ -17,7 +17,9 @@ is missing as issues here, so the work goes through triage like any other.
 
 Stop without auditing or writing anything unless
 `gh api repos/<owner>/<repo> --jq .private` prints `false` and
-`package.json` lists `@modelcontextprotocol/sdk` in its dependencies.
+`package.json` lists an MCP server SDK in its dependencies
+(`@modelcontextprotocol/sdk`, or `@modelcontextprotocol/server` from SDK
+v2).
 Every consumer gets this skill; only a public MCP server's routine runs
 it.
 
@@ -41,23 +43,26 @@ against writing anything.
 - **Tool descriptions and annotations** against `mcp-tool-design`. Only
   these: never propose merging, splitting or renaming a tool.
 
-To check the start, install and build as the Factory section's
-**Dev stack** says, unset every variable the README's configuration table
-lists, start the server over stdio, and send `initialize` and
-`tools/list`. A
-server that does not answer is the gap; the tools it lists are what the
-tool check reads.
+To check the start, do what a directory does: install the dependencies,
+run the `build` script if `package.json` has one, unset every variable the
+README's configuration table lists, start the `bin` entry over stdio, and
+send `initialize` and `tools/list`. A server that does not answer is the
+gap. The tool check reads the tools it lists, or, when it does not
+answer, the tool registrations in the source.
 
 Listings are checked over the web: the registry
-(`https://registry.modelcontextprotocol.io/v0.1/servers?search=<repo>`),
-the Glama listing, the awesome-mcp-servers README, `docker/mcp-registry`,
-and the directories that copy the registry or crawl GitHub, for an entry
-that points at an old owner or path. A listing that refuses automated reads
+(`https://registry.modelcontextprotocol.io/v0.1/servers?search=<repo>&version=latest`;
+ours are the entries named `io.github.langmail/…` or whose repository is
+this one, and another owner's server of the same name is not ours), the
+Glama listing, the awesome-mcp-servers README, `docker/mcp-registry`, and
+the directories that copy the registry or crawl GitHub, for an entry that
+points at an old owner or path. A listing that refuses automated reads
 is unchecked, not missing: it goes in the report and in no issue.
 
-Not audited: anything about a hosted endpoint (Anthropic's connector
-directory, OAuth, a privacy policy). It is tracked privately, and these
-issues are public.
+Not audited: the hosted endpoint's own listings and service (Anthropic's
+connector directory, OAuth, a privacy policy). They are tracked privately,
+and these issues are public. The `remotes` entry in `server.json` is
+metadata, and is audited.
 
 ## File
 
@@ -68,12 +73,16 @@ First read every issue here labelled `reach`, open and closed:
 
 ```bash
 gh api -X GET repos/<owner>/<repo>/issues -f labels=reach -f state=all --paginate \
-  --jq '.[] | select(.pull_request | not) | {number, state, state_reason, title, body}'
+  --jq '.[] | select(.pull_request | not) | {number, state, state_reason, closed_by: .closed_by.login, title, body}'
 ```
 
-A gap an open `reach` issue already covers is not filed. Nor is one the
-maintainer closed as not planned. A gap that comes back after an issue
-closed as completed is filed anew, and its body links the old issue.
+A gap an open issue already covers is not filed, whether that issue has the
+label or not: search the open issues for it
+(`gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue is:open <words>'`).
+A `reach` issue closed as a duplicate counts as the issue it duplicates.
+Nor is a gap filed that a person (not a bot or an automatic close) closed
+as not planned. A gap that comes back after an issue closed as completed
+is filed anew, and its body links the old issue.
 
 Create the label if it is missing:
 
@@ -82,7 +91,9 @@ gh api repos/<owner>/<repo>/labels -f name=reach -f color=c5def5 \
   -f description='Found by the reach audit: how people find and install this server'
 ```
 
-Then file one issue per area that has new gaps, type Task, labelled
+Then file one issue per area that has new gaps, and one per listing (a
+listing's issue holds both the repository's part, such as a badge, and the
+directory's), type Task, labelled
 `reach` and nothing else: triage gives it its readiness label, so work only
 a person can do (claiming a listing, opening a directory's PR) waits for a
 human.

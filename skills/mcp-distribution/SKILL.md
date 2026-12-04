@@ -25,7 +25,8 @@ After the `readme-header` header, in this order:
 
 1. **Install** (`## Install`, which the header's link row points to). The
    VS Code and Cursor install buttons at the top of the section, each
-   decoding to the same config as the JSON below:
+   encoding the server's entry from the JSON below (not the whole
+   `mcpServers` block):
    `https://insiders.vscode.dev/redirect/mcp/install?name=<repo>&config=<URL-encoded JSON>`
    and `https://cursor.com/en/install-mcp?name=<repo>&config=<base64 JSON>`.
    Then one `<details>` block per client (Claude Desktop, Claude Code,
@@ -61,8 +62,8 @@ No emoji headings. Every capability the README claims exists in the code.
   kept there (moving to a domain namespace leaves second entries in the
   directories that copy the registry); `title`; `description` as
   `readme-header`'s one-liner; `websiteUrl` as the homepage; every
-  environment variable in `environmentVariables` with `isRequired` and
-  `isSecret`; for langmail-mcp, a `remotes` entry for the hosted endpoint
+  environment variable in `packages[].environmentVariables` with
+  `isRequired` and `isSecret`; for langmail-mcp, a `remotes` entry for the hosted endpoint
   its README names.
 - The registry entry and the npm package are published from CI on each
   release (npm trusted publishing, so each version carries provenance), and
@@ -88,14 +89,16 @@ Each server keeps these, and its README links only the ones it has:
 
 | Listing | What it needs |
 | --- | --- |
-| Official MCP Registry | Published from CI (Metadata). Feeds PulseMCP, mcp.directory, the GitHub MCP Registry behind VS Code, and other catalogs. |
+| Official MCP Registry | Published from CI (Metadata). Feeds PulseMCP, mcp.directory and other catalogs. |
+| GitHub MCP Registry (VS Code's `@mcp` gallery) | Curated: once in the official registry, a person emails `partnerships@github.com`. |
 | Glama | Crawled from GitHub, then claimed with a root `glama.json` (`{"$schema": "https://glama.ai/mcp/schemas/server.json", "maintainers": [<GitHub accounts>]}`). Needs a LICENSE and the start without credentials. Its badge goes in the README, below the install buttons. |
-| punkpeye/awesome-mcp-servers | One line in the right category, by PR, once the Glama badge is in the README (the list checks it). langmail-mcp, as a hosted server, goes to awesome-remote-mcp-servers. |
-| Docker MCP Catalog | A PR to `docker/mcp-registry` adding `servers/<repo>/server.yaml`; MIT or Apache-2.0 only. |
-| Protocol communities | jmap.io's software page and Stalwart's integrations page for the mail servers. |
+| punkpeye/awesome-mcp-servers | One line in the right category, by PR, once the Glama badge is in the README (the list checks it). Every server here is an installable package, so the main list, not awesome-remote-mcp-servers. |
+| Docker MCP Catalog | A PR to `docker/mcp-registry` adding `servers/<repo>/server.yaml`. Needs a Dockerfile in the repository and a permissive license (MIT or Apache-2.0, not GPL); the catalog lists the tools by starting the server. |
+| Protocol communities | jmap.io's software page for langmail-mcp (JMAP); Stalwart's integrations page for the mail servers. |
 | Anthropic's connector directory | The hosted endpoint only: it takes servers that call the submitter's own service, so the three protocol servers do not qualify on their own. |
 
-PulseMCP takes no submissions and Smithery has closed: neither needs action.
+PulseMCP takes no submissions, and Smithery closed its hosting and keeps
+only a directory: neither needs action.
 mcp.so, mcpservers.org, LobeHub and others copy the registry or crawl
 GitHub; what they need is that their entry points at
 `github.com/langmail/<repo>`, not an old owner.
