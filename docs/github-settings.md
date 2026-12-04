@@ -50,6 +50,17 @@ A release job that pushes its release commit to `main` (semantic-release with `@
 
 Documentation lives in the repository.
 
+## Social preview
+
+Every public repository has a custom social preview, the card a link to it shows. The card is `docs/social-preview/<repo>.png` here: 1280×640 on a solid background, with the wordmark, the repository name and the bold one-liner from the header of its README on `main`. `scripts/social-preview.mjs` renders it and fetches the one-liner each time:
+
+```sh
+npm install --no-save playwright
+node scripts/social-preview.mjs [repo...]
+```
+
+Render the card again after the one-liner changes, commit it here, and upload it in Settings → General → Social preview, the only place GitHub takes it. Add a new public repository to the script's list. `docs/social-preview/wordmark.svg` is the light wordmark the card uses.
+
 ## Check a repository
 
 ```sh
@@ -58,4 +69,5 @@ gh api repos/langmail/<repo>/private-vulnerability-reporting
 gh api repos/langmail/<repo>/vulnerability-alerts -i   # 204 = enabled, 404 = disabled
 gh api repos/langmail/<repo>/actions/permissions/workflow
 gh api repos/langmail/<repo>/rules/branches/main --jq '[.[].type]'
+gh api graphql -f query='{repository(owner:"langmail",name:"<repo>"){usesCustomOpenGraphImage}}'
 ```
