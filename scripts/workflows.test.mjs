@@ -286,6 +286,25 @@ test("security-scan files findings as needs-decision issues and ships nothing", 
   assert.match(scan, /closed as completed[^.]*regression/);
   // The proposed severity shows in the issue list.
   assert.ok(scan.includes("labels[]=severity:<proposed>"), "no severity label on a filed finding");
+  // A finding parked as not now comes back only once it is serious.
+  assert.match(scan, /`not-now`[^.]*unless[^.]*`high` or `critical`/);
+});
+
+// The recheck closes only what the maintainer need not see: low and medium
+// findings it proved or could not reproduce, never an outside report, a
+// serious finding it disagrees about, or one the maintainer is discussing.
+test("security-recheck closes only what the maintainer need not see", () => {
+  const recheck = read("skills/security-recheck/SKILL.md").replace(/\s+/g, " ");
+  assert.ok(recheck.includes("--jq .private"), "no check that this repository is private");
+  assert.ok(recheck.includes("<!-- agent: security-recheck -->"), "no agent marker on the comment");
+  assert.ok(recheck.startsWith("---"), "no frontmatter");
+  assert.match(recheck, /disable-model-invocation: true/);
+  assert.ok(recheck.includes("state_reason=not_planned"), "no not-planned close");
+  assert.ok(recheck.includes("labels[]=not-now"), "no not-now label");
+  assert.match(recheck, /`External report: `[^.]*never clos/);
+  assert.match(recheck, /proposed `high` or `critical`[^.]*stays open/);
+  assert.match(recheck, /maintainer has commented[^.]*stays open/);
+  assert.ok(!recheck.includes("git push"), "pushes");
 });
 
 test("deliver keeps a finding issue out of its public PR", () => {
