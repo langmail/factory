@@ -4,6 +4,8 @@ The skills, workflow and review rules that every [Langmail](https://langmail.me)
 
 The factory is written for agents, so this file is also its README: `README.md` is a symlink to it.
 
+`research/` holds the research behind some skills, kept as written and never synced to the repos; a skill links it by its URL on `main` where a reader wants the evidence.
+
 ## How a change reaches the repos
 
 - Every shared skill lives in `skills/<name>/`, our own and third-party ones alike, so the PR here shows the text every repo will run. A third-party skill keeps its upstream `LICENSE`, and `factory.json` (`upstream`) records the commit it was copied from: to update it, copy the newer upstream folder in.
