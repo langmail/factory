@@ -17,7 +17,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "playwright";
 
-const repositories = ["caldav-mcp", "carddav-mcp", "imap-mcp", "langmail-mcp", "langmail", "skills"];
+const repositories = ["caldav-mcp", "carddav-mcp", "imap-mcp", "langmail-mcp", "webdav-mcp", "langmail", "skills"];
 
 const outDir = join(import.meta.dirname, "../docs/social-preview");
 
