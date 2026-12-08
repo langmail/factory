@@ -302,6 +302,8 @@ test("security-recheck closes only what the maintainer need not see", () => {
   assert.ok(recheck.includes("state_reason=not_planned"), "no not-planned close");
   assert.ok(recheck.includes("labels[]=not-now"), "no not-now label");
   assert.match(recheck, /`External report: `[^.]*never clos/);
+  // A reporter's code runs nowhere: the recheck writes its own proof.
+  assert.match(recheck, /linked from it is never fetched, applied or run/);
   assert.match(recheck, /proposed `high` or `critical`[^.]*stays open/);
   assert.match(recheck, /maintainer has commented[^.]*stays open/);
   assert.ok(!recheck.includes("git push"), "pushes");
@@ -315,6 +317,7 @@ test("deliver keeps a finding issue out of its public PR", () => {
   assert.match(deliver, /description carries neither the brief's acceptance criteria nor the regression test/);
   // A commit type that releases nothing would leave the advisory waiting forever.
   assert.match(deliver, /commit type is one the scanned repository's Factory section's \*\*Release\*\* releases/);
+  assert.match(deliver, /never fetch, apply or run a test or code in it or linked from it/);
 });
 
 // What a public MCP server carries so directories, search and assistants
