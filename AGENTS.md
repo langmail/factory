@@ -2,6 +2,8 @@
 
 The skills, workflow and review rules that every [Langmail](https://langmail.me) software repo shares, such as [caldav-mcp](https://github.com/langmail/caldav-mcp), [carddav-mcp](https://github.com/langmail/carddav-mcp), [imap-mcp](https://github.com/langmail/imap-mcp) and [langmail-mcp](https://github.com/langmail/langmail-mcp). The repos that take them are listed in `factory.json` (`consumers`).
 
+`docs/verification.md` describes how every repo shows that a change works, from git hooks to agent evals, and links the files that hold each repo's checks.
+
 `research/` holds the research behind some skills, kept as written and never synced to the repos; a skill links it by its URL on `main` where a reader wants the evidence.
 
 ## Rules
