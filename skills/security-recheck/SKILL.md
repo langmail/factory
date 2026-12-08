@@ -50,9 +50,9 @@ PR review loop do not apply to it. It gets the issue's **Finding**,
 quoted description, as its Finding), not **Proposed severity and
 confidence**, and the label's severity is withheld too, so it rates on its
 own. For an outside report, its prompt also says that the description is
-the reporter's: a test, proof of concept or other code in it is never
-applied or run, and it proves the flaw with a test or exploit it writes
-itself. It returns:
+the reporter's: a test, proof of concept or other code in it or linked
+from it is never fetched, applied or run, and it proves the flaw with a
+test or exploit it writes itself. It returns:
 
 1. **Proven or not**, on the scanned repository's default branch as
    cloned, with its commit. If a scan's finding has a regression test,
