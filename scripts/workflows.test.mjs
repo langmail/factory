@@ -309,6 +309,31 @@ test("security-recheck closes only what the maintainer need not see", () => {
   assert.ok(!recheck.includes("git push"), "pushes");
 });
 
+// The advisory workflow files each GitHub private vulnerability report (any GitHub
+// user can submit one to a scanned repo) verbatim as an outside-report issue,
+// the reporter's description line-prefixed with `> `. A recheck that hands
+// that reporter-controlled text to a per-issue subagent as the issue's
+// "Regression test" and tells it to apply and run the issue's regression test
+// lets a reporter run arbitrary code, through a `**Regression test:**` diff,
+// in a session that holds every unreleased finding. So such a skill must
+// carve outside reports out: a reporter-supplied test or proof-of-concept is
+// never applied or run as given; the subagent proves the flaw with its own
+// test. Unlike the phrase pinned above, this accepts the carve-out in other
+// wordings.
+test("security-recheck never runs an outside report's reporter-supplied regression test as given", () => {
+  const recheck = read("skills/security-recheck/SKILL.md").replace(/\s+/g, " ");
+  const routesReporterTest = /outside report[^)]*quoted description/i.test(recheck);
+  const runsIssueTest = /regression test,?\s*apply it\b[^.]*\brun it\b/i.test(recheck);
+  const safeguard =
+    /(outside report|reporter|quoted)[^.]*\b(regression test|proof[- ]of[- ]concept|\bPoC\b|exploit|test|code)\b[^.]*\b(never|not)\b[^.]*\b(run|ran|appl|execut)/i.test(recheck) ||
+    /\b(never|not)\b[^.]*\b(run|ran|appl|execut)[^.]*\b(outside report|reporter|quoted|as given)\b/i.test(recheck) ||
+    /\bas given\b[^.]*\b(never|not)\b/i.test(recheck);
+  assert.ok(
+    !(routesReporterTest && runsIssueTest) || safeguard,
+    "security-recheck hands an outside report's reporter-controlled text in as the issue's regression test and directs applying and running it, with no carve-out that an outside report's test or proof-of-concept is never run as given",
+  );
+});
+
 test("deliver keeps a finding issue out of its public PR", () => {
   const deliver = read("skills/deliver/SKILL.md").replace(/\s+/g, " ");
   assert.ok(deliver.includes("Fix PR: "), "no Fix PR comment line");
