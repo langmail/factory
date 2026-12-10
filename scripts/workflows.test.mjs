@@ -67,6 +67,16 @@ test("WORKFLOW.md counts fix rounds only in the PR review loop's Limits", () => 
   assert.deepEqual(counted, []);
 });
 
+// WORKFLOW.md owns how many review subagents a size gets (Issues, Size
+// scales the process, and Review). A skill that counts them too drifts when
+// the workflow changes, so it follows WORKFLOW.md's Review instead.
+test("no skill counts review subagents", () => {
+  const counted = /\b(?:one|two|three|four|five|\d+)\s+(?:\w+\s+)?review subagents?\b|\|\s*Review subagents\s*\|/gi;
+  for (const path of skills) {
+    assert.deepEqual({ path, counted: read(path).replace(/\s+/g, " ").match(counted) ?? [] }, { path, counted: [] });
+  }
+});
+
 // Cloud sessions refuse GitHub GraphQL, which gh issue, gh pr and gh search
 // go through, so the workflow and the skills write every GitHub step as a
 // gh api REST call (scheduled-agent-design skill).
