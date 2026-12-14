@@ -383,6 +383,16 @@ test("security is a consumer", () => {
   assert.ok(JSON.parse(read("factory.json")).consumers.includes("security"));
 });
 
+// A PR that names no issue can still contradict what the maintainer decided
+// on one. The search stays in the PR's repository, whose issue the public
+// review names, and the triage skill says whose comments record decisions.
+test("the review checks a PR against the decisions on its issue", () => {
+  const review = read(".github/workflows/review.yml").replace(/\s+/g, " ");
+  assert.match(review, /or a change that contradicts a decision recorded on the issue it implements/);
+  assert.match(review, /if it names none, the open issue in REPO it matches, found with search_issues/);
+  assert.match(review, /Comments section of its triage skill \(\.agents\/skills\/triage\/SKILL\.md, at the base ref\)/);
+});
+
 // A fix in a public repository goes public at the PR, before its release:
 // the review must not spell out the flaw it closes.
 test("the review never states security impact", () => {
