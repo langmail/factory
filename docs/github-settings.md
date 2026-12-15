@@ -36,7 +36,7 @@ Every public repository has an active ruleset named `main` that targets the defa
 - Restrict deletions.
 - Block force pushes.
 - Require a pull request before merging, with 0 approvals and squash as the only merge method.
-- Require status checks to pass: the repository's CI jobs, by job name. Required checks come only from the CI workflow, not from the Claude review or the factory's skills check. A repository without CI (`skills`, `.github`) has no required checks.
+- Require status checks to pass: the repository's CI jobs, by job name, and the secret scan, which the factory's `secret-scan.yml` runs on every pull request: `secret-scan / gitleaks` in a consumer, `gitleaks` in this repository. No other required check comes from the factory: not the Claude review, not the skills check. A repository without CI (`skills`, `.github`) has no required checks.
 
 A release job that pushes its release commit to `main` (semantic-release with `@semantic-release/git`) checks out with a read-write deploy key named `semantic-release (release workflow)`, whose private key is the `RELEASE_DEPLOY_KEY` secret, and runs semantic-release with `--repository-url git@github.com:langmail/<repo>.git`. That deploy key is the ruleset's only bypass actor. `GITHUB_TOKEN` cannot push past the ruleset.
 

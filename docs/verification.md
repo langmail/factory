@@ -23,7 +23,7 @@ The agent runs what the Factory section's **Verify** lists for the change and fi
 
 ### 3. CI on every pull request
 
-CI repeats the checks so that nothing depends on a local run, and adds the ones that need a clean machine. Depending on the repository, that means lint and formatting, typecheck, unit tests, unused code, the build, generated files checked against their source, a secret scan of the pull request's commits, tests against throwaway servers, checks that the packed npm package installs and starts, and formal models such as a TLA+ model of sending. The branch ruleset requires only CI jobs (`docs/github-settings.md`), and the release job runs after the test jobs pass.
+CI repeats the checks so that nothing depends on a local run, and adds the ones that need a clean machine. Depending on the repository, that means lint and formatting, typecheck, unit tests, unused code, the build, generated files checked against their source, tests against throwaway servers, checks that the packed npm package installs and starts, and formal models such as a TLA+ model of sending. Every consumer of the factory also scans a pull request's commits for secrets with its `secret-scan.yml`. The branch ruleset requires only CI jobs and that secret scan (`docs/github-settings.md`), and the release job runs after the test jobs pass.
 
 ### 4. Agent evals, for agent-facing changes
 
