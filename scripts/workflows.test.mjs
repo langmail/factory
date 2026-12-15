@@ -399,3 +399,21 @@ test("the review never states security impact", () => {
   const review = read(".github/workflows/review.yml").replace(/\s+/g, " ");
   assert.match(review, /Never state what the code before the change allowed an attacker to do/);
 });
+
+// Every public repo requires the scan by its check name, `secret-scan /
+// gitleaks` (docs/github-settings.md): renaming the caller's job or the
+// called job breaks every ruleset. It runs on forks' PRs, so it holds no
+// secret and no write token, and it checks both ends of the range first,
+// because gitleaks passes when git log fails.
+test("the secret scan keeps its check name, holds no token and scans only the PR's commits", () => {
+  const caller = read("callers/secret-scan.yml");
+  const scan = read(".github/workflows/secret-scan.yml");
+  assert.match(caller, /^jobs:\n {2}secret-scan:\n {4}uses: langmail\/factory\/\.github\/workflows\/secret-scan\.yml@/m);
+  for (const file of [caller, scan]) assert.match(file, /^permissions:\n {2}contents: read\n\n/m);
+  assert.match(scan, /^jobs:\n {2}gitleaks:\n {4}name: gitleaks$/m);
+  assert.match(read("docs/github-settings.md"), /`secret-scan \/ gitleaks`/);
+  assert.doesNotMatch(caller + scan, /secrets\.|secrets: inherit/);
+  assert.match(scan, /persist-credentials: false/);
+  for (const end of ["BASE_SHA", "HEAD_SHA"]) assert.match(scan, new RegExp(`git rev-parse --verify --quiet "\\$${end}\\^\\{commit\\}"`));
+  assert.match(scan, /--log-opts="--diff-merges=remerge \$BASE_SHA\.\.\$HEAD_SHA"/);
+});
