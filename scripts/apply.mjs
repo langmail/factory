@@ -2,7 +2,7 @@
 // Brings a consumer repo to a release: copies the skills install.mjs
 // installed, with their skills-lock.json entries and .claude/skills symlinks,
 // removes retired skills, copies labels.yml to .github/labels.yml,
-// WORKFLOW.md to the repo root and the callers/ files to .github/workflows/,
+// WORKFLOW.md and PRIO.md to the repo root and the callers/ files to .github/workflows/,
 // and pins the repo's calls to this repo's reusable workflows to the release
 // commit. Node built-ins only, because it runs in the job that holds the sync
 // App's token.
@@ -47,7 +47,7 @@ writeFileSync(join(target, "skills-lock.json"), `${JSON.stringify(lock, null, 2)
 
 mkdirSync(join(target, ".github"), { recursive: true });
 cpSync(new URL("../labels.yml", import.meta.url), join(target, ".github", "labels.yml"));
-cpSync(new URL("../WORKFLOW.md", import.meta.url), join(target, "WORKFLOW.md"));
+for (const file of ["WORKFLOW.md", "PRIO.md"]) cpSync(new URL(`../${file}`, import.meta.url), join(target, file));
 
 const workflows = join(target, ".github", "workflows");
 mkdirSync(workflows, { recursive: true });

@@ -36,7 +36,7 @@ Review subagents read the change before the PR opens: one for a size-S change an
 ### 6. Gates before merge
 
 - `deploy-steps.yml` fails while a `- [ ] before merge:` step under `## Deploy` is unticked.
-- `skills-check.yml` fails when a consumer's copy of a shared skill, `WORKFLOW.md` or `labels.yml` differs from the factory release, or when its `AGENTS.md` lacks a Factory entry.
+- `skills-check.yml` fails when a consumer's copy of a shared skill, `WORKFLOW.md`, `PRIO.md` or `labels.yml` differs from the factory release, or when its `AGENTS.md` lacks a Factory entry.
 - A breaking change waits for the maintainer to approve the major release.
 
 ## Checks that run on a schedule
@@ -47,4 +47,4 @@ Review subagents read the change before the PR opens: one for a size-S change an
 
 ## How the factory verifies itself
 
-The factory's own CI (`.github/workflows/ci.yml`) checks that no shared file names something private to the platform repository (`scripts/leak-check.sh`), tests the labels and reusable workflows (`scripts/*.test.mjs`) and installs the current commit into an empty consumer to check that every skill, `WORKFLOW.md`, `labels.yml` and caller arrives as written. A release reaches the consumers only through a sync PR in each one, which merges once all its checks are green, so the PR here is the only review a change gets (`AGENTS.md`, How a change reaches the repos).
+The factory's own CI (`.github/workflows/ci.yml`) checks that no shared file names something private to the platform repository (`scripts/leak-check.sh`), tests the labels and reusable workflows (`scripts/*.test.mjs`) and installs the current commit into an empty consumer to check that every skill, `WORKFLOW.md`, `PRIO.md`, `labels.yml` and caller arrives as written. A release reaches the consumers only through a sync PR in each one, which merges once all its checks are green, so the PR here is the only review a change gets (`AGENTS.md`, How a change reaches the repos).
