@@ -18,7 +18,8 @@ A problem is for now when someone met it:
 - in our own work, when a task could not be finished and there was no way
   around it (`WORKFLOW.md`, Fix the factory).
 
-It is also for now when the maintainer says in a reply to build it now.
+It is also for now when the maintainer says in a reply to build it now, or
+when a routine the maintainer scheduled files it, such as a `reach` issue.
 
 An agent that finds a problem in code, a test, a changelog or a review has not
 met it as a user. A request for something the software does not do yet is new
@@ -60,27 +61,25 @@ and let triage decide. When in doubt about anything else, don't file it.
 ## Where the rest goes
 
 - **Not filed yet:** no issue. Where it came up, such as a pull request's
-  Follow-ups or a brief's Out of scope, one line names it as
+  description or a brief's Out of scope, one line names it as
   "Not now (`PRIO.md`)". A defect in a dependency is still recorded where the
   Factory section's **Issues** says, and code that works around it says why in
   a comment.
 - **Filed:** triage closes it as not planned and says what would make it for
   now.
-- **Waiting:** triage closes, as not planned, an issue that waits for a human
-  (`needs-info`, `needs-decision` or `ready-for-human`) and has had no human
-  reply for 14 days since it started waiting, unless it is always for now,
-  `urgent` or assigned. It started waiting with the latest of: the agent
-  comment that asked its questions or posted its brief, the setting of its
-  state label, its reopening or the latest human reply.
+- **Waiting:** triage closes, as not planned, a `needs-info` issue that has
+  had no human reply for 14 days since it started waiting, unless it is always
+  for now, `urgent` or assigned. It started waiting with the latest of: the
+  agent comment that asked its questions, the setting of its label, its
+  reopening or the latest human reply.
 - **Met later:** whoever has the evidence reopens the closed issue, removes its
   state label and comments who met it, so triage looks at it again.
 
 ## Examples
 
-| Finding                                                              | Now?    | Why                                                                                                 |
-| -------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
-| An agent sees times in four rare time zones come out an hour off     | Not now | A rare setup nobody met. For now when a user in those zones meets it.                               |
-| An agent sees a parser fail on a header no real client sends         | Not now | An unlikely edge case that exposes nothing. No issue; the PR names it "Not now (`PRIO.md`)".        |
-| Nothing enforces the free plan's limits                              | Not now | It guards against abuse and cost nobody has seen. For now when someone abuses it or it costs money. |
-| An agent sees a stolen session can guess the password at an endpoint | Now     | Security, although an agent found it while delivering another issue.                                |
-| Testers find a new account empty, so the first answer is nothing     | Now     | Users met it in their first session, a step every user goes through.                                |
+| Finding                                                           | Now?    | Why                                                                                              |
+| ----------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
+| An agent sees times in a few rare time zones come out an hour off | Not now | A rare setup nobody met. For now when a user in those zones meets it.                            |
+| An agent sees a parser fail on input no real client sends         | Not now | An unlikely edge case that exposes nothing: no issue, and the PR names it "Not now (`PRIO.md`)". |
+| An agent sees one user's request can read another user's data     | Now     | Security, although an agent found it while doing other work.                                     |
+| A user reports that a step every user goes through fails          | Now     | A user met it.                                                                                   |

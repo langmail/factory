@@ -92,7 +92,7 @@ whoever has it: leave it alone. So does a parent with open sub-issues
    decisions and briefs so far. If the issue waits for a human (`needs-info`,
    `needs-decision` or `ready-for-human`) and nothing since the latest agent
    comment is a reply (see Comments), check the wait `PRIO.md` sets
-   (Waiting): past it and none of its exceptions,
+   (Waiting), with what the Factory section's **Priorities** add: past it and none of its exceptions,
    comment that, close it as not planned and go to the next issue. Otherwise run step 2
    only, and if the issue stays open, change nothing else and go to the next
    issue.
