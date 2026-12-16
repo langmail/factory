@@ -37,7 +37,7 @@ test("WORKFLOW.md documents every label and names no other", () => {
 });
 
 const skills = readdirSync(new URL("../skills/", import.meta.url)).map((name) => `skills/${name}/SKILL.md`);
-const shared = ["WORKFLOW.md", ...skills];
+const shared = ["WORKFLOW.md", "PRIO.md", ...skills];
 
 // skills-check.yml reads the entries from this list and fails a consumer
 // whose AGENTS.md lacks one, so every entry the workflow or a skill refers to

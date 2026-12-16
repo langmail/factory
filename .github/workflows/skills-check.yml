@@ -1,7 +1,7 @@
 name: Factory copies
 
 # Called by every consumer: fails when a skill in skills-lock.json, or the
-# .github/labels.yml or WORKFLOW.md copy, differs from its pinned commit, or
+# .github/labels.yml, WORKFLOW.md or PRIO.md copy, differs from its pinned commit, or
 # when the root AGENTS.md lacks a Factory section entry that WORKFLOW.md
 # reads. See AGENTS.md (How a change reaches the repos).
 
@@ -29,12 +29,12 @@ jobs:
             rm -rf ".agents/skills/$name" ".claude/skills/$name"
           done
           npx --yes skills@1.9.0 experimental_install --frozen-lockfile --agent claude-code --agent codex
-      - name: Compare the labels and WORKFLOW.md with the pinned factory commit
+      - name: Compare the labels, WORKFLOW.md and PRIO.md with the pinned factory commit
         run: |
           set -o pipefail
           commit=$(jq --raw-output '[.skills[] | select(.source == "langmail/factory") | .commit] | unique
             | if length == 1 then .[0] else error("skills-lock.json pins langmail/factory at \(length) commits") end' skills-lock.json)
-          for pair in labels.yml:.github/labels.yml WORKFLOW.md:WORKFLOW.md; do
+          for pair in labels.yml:.github/labels.yml WORKFLOW.md:WORKFLOW.md PRIO.md:PRIO.md; do
             curl --fail --silent --show-error "https://raw.githubusercontent.com/langmail/factory/$commit/${pair%%:*}" \
               | diff --unified - "${pair#*:}" \
               || { echo "::error::${pair#*:} differs from langmail/factory $commit. Change it in langmail/factory and take the sync PR."; exit 1; }
